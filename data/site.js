@@ -249,9 +249,4 @@ export const INQUIRY = {
   direct: "PREFER DIRECT CHAT?",
 };
 export const FOOT = { tag: "WEDDING PHOTOGRAPHY & FILM · GERMANY & WORLDWIDE" };
-export const LEGAL = {
-  name: "Wisam Abraham",
-  street: "[Street and number]",
-  city: "[ZIP] [City], Germany",
-  vat: "[VAT ID, if applicable]",
-};
+export const LEGAL = { name: "Wisam Ibrahim", business: "Wisam Abraham Photography", street: "Feldbergstraße 110", city: "71067 Sindelfingen, Deutschland", phone: "+49 176 64484516", vat: "DE145047408", email: "pirlo.wissam@outlook.com" };

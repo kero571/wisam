@@ -1,4 +1,5 @@
 import { waDigits } from "@/lib/wa";
+import { CookieSettingsLink } from "@/components/Analytics";
 
 export default function Footer({ site, nav }) {
   const links = [
@@ -25,6 +26,7 @@ export default function Footer({ site, nav }) {
       <p className="mt-8 flex justify-center gap-6 text-[10px] font-semibold tracking-[.25em] text-white/50">
         <a href="/impressum" className="hover:text-gold2">IMPRESSUM</a>
         <a href="/datenschutz" className="hover:text-gold2">DATENSCHUTZ</a>
+        <CookieSettingsLink className="hover:text-gold2" />
       </p>
       <p className="mt-3 text-xs text-white/40">
         © {new Date().getFullYear()} {site.name}. All rights reserved.

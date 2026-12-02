@@ -1,48 +1,114 @@
 "use client";
+
 import { useEffect, useState } from "react";
 import Script from "next/script";
-import { usePathname } from "next/navigation";
 
-const KEY = "clarity-consent";
+// Clarity wird NUR nach Einwilligung geladen.
+const ID = process.env.NEXT_PUBLIC_CLARITY_ID;
+const KEY = "cookie-consent"; // "granted" | "denied"
+const OPEN = "open-cookie-settings";
+
+function read() {
+  try {
+    return localStorage.getItem(KEY);
+  } catch {
+    return null;
+  }
+}
+function save(v) {
+  try {
+    localStorage.setItem(KEY, v);
+  } catch {}
+}
 
 export default function Analytics() {
-  const id = process.env.NEXT_PUBLIC_CLARITY_ID;
-  const path = usePathname();
-  const [ok, setOk] = useState(null); // null = loading, undefined = not asked yet
+  const [consent, setConsent] = useState(null);
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    try {
-      const v = localStorage.getItem(KEY);
-      setOk(v === "yes" ? true : v === "no" ? false : undefined);
-    } catch {
-      setOk(false);
-    }
+    const stored = read();
+    setConsent(stored);
+    if (!stored) setVisible(true);
+    const open = () => setVisible(true);
+    window.addEventListener(OPEN, open);
+    return () => window.removeEventListener(OPEN, open);
   }, []);
 
-  if (!id || !/^[a-z0-9]{6,20}$/i.test(id) || path?.startsWith("/admin")) return null;
+  if (!ID) return null;
 
-  const choose = (v) => {
-    try { localStorage.setItem(KEY, v ? "yes" : "no"); } catch {}
-    setOk(v);
+  const accept = () => {
+    save("granted");
+    setConsent("granted");
+    setVisible(false);
   };
+
+  const decline = () => {
+    const wasGranted = consent === "granted";
+    save("denied");
+    setConsent("denied");
+    setVisible(false);
+    if (wasGranted) {
+      try {
+        window.clarity && window.clarity("consent", false);
+      } catch {}
+      window.location.reload();
+    }
+  };
+
+  const btn =
+    "flex-1 min-w-[110px] rounded-full border border-ink bg-white px-4 py-2.5 text-[13px] font-semibold text-ink transition hover:bg-ink hover:text-white";
 
   return (
     <>
-      {ok === true && (
-        <Script id="ms-clarity-init" strategy="afterInteractive">{`(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script",${JSON.stringify(id)});`}</Script>
+      {consent === "granted" && (
+        <Script id="ms-clarity" strategy="afterInteractive">
+          {`(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script",${JSON.stringify(
+            ID
+          )});window.clarity("consentv2",{ad_Storage:"denied",analytics_Storage:"granted"});`}
+        </Script>
       )}
-      {ok === undefined && (
-        <div role="dialog" aria-label="Cookies" className="fixed bottom-4 left-4 right-4 z-50 rounded-2xl border border-line bg-white p-4 text-[13px] leading-relaxed shadow-xl sm:right-auto sm:max-w-sm">
-          <p>
-            We use Microsoft Clarity (cookies) to understand how visitors use this site.{" "}
-            <a href="/datenschutz" className="underline">Privacy</a>
+
+      {visible && (
+        <div
+          role="dialog"
+          aria-label="Cookie-Einstellungen"
+          className="fixed bottom-4 left-4 right-4 z-50 rounded-2xl border border-line bg-white p-4 text-[13px] leading-relaxed shadow-xl sm:right-auto sm:max-w-sm"
+        >
+          <p className="text-ink">
+            Wir möchten mit Microsoft Clarity anonym auswerten, wie Besucher
+            diese Website nutzen, um sie zu verbessern. Dabei werden Cookies
+            gesetzt. Das passiert nur mit Ihrer Einwilligung, die Sie jederzeit
+            widerrufen können. Mehr in der{" "}
+            <a href="/datenschutz" className="underline">
+              Datenschutzerklärung
+            </a>
+            .
           </p>
-          <div className="mt-3 flex gap-2">
-            <button type="button" onClick={() => choose(true)} className="rounded-full bg-gold px-4 py-2 text-xs font-semibold text-white">Accept</button>
-            <button type="button" onClick={() => choose(false)} className="rounded-full border border-line px-4 py-2 text-xs font-semibold">Decline</button>
+          {/* Beide Buttons bewusst gleich gestaltet (DSGVO) */}
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" onClick={decline} className={btn}>
+              Ablehnen
+            </button>
+            <button type="button" onClick={accept} className={btn}>
+              Akzeptieren
+            </button>
           </div>
         </div>
       )}
     </>
+  );
+}
+
+/** Footer-Link: öffnet das Banner erneut (Widerruf / Änderung) */
+export function CookieSettingsLink({ className = "" }) {
+  if (!ID) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => window.dispatchEvent(new Event(OPEN))}
+      className={className}
+    >
+      COOKIE-EINSTELLUNGEN
+    </button>
   );
 }
