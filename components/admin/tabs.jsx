@@ -881,6 +881,36 @@ function SiteTab({ c, set }) {
   );
 }
 
+/* ===================== البيانات القانونية ===================== */
+function LegalTab({ c, set }) {
+  const { b } = makeBind(c, set);
+  return (
+    <div className="grid gap-4">
+      <p className="rounded-2xl border border-line bg-white p-4 text-xs leading-6 text-mute">
+        البيانات دي بتظهر في صفحتي <b className="text-ink">Impressum</b> و{" "}
+        <b className="text-ink">Datenschutz</b>. القانون الألماني بيشترط إنها
+        تكون صحيحة: الاسم الرسمي، العنوان، وإيميل شغّال فعلاً.
+      </p>
+      <Group title="المسؤول عن الموقع">
+        <Field label="الاسم الرسمي الكامل" {...b("legal.name")} />
+        <Field label="اسم النشاط التجاري" {...b("legal.business")} />
+        <Field label="الشارع ورقم المبنى" {...b("legal.street")} />
+        <Field label="الرمز البريدي والمدينة والدولة" {...b("legal.city")} />
+      </Group>
+      <Group title="التواصل">
+        <Field label="التليفون" {...b("legal.phone")} />
+        <Field label="الإيميل (لازم يكون شغّال)" {...b("legal.email")} />
+      </Group>
+      <Group title="الضرائب">
+        <Field
+          label="رقم ضريبة القيمة المضافة USt-IdNr. (سيبه فاضي لو مفيش)"
+          {...b("legal.vat")}
+        />
+      </Group>
+    </div>
+  );
+}
+
 /* inputCls re-exported only to keep the import list honest */
 void inputCls;
 
@@ -898,6 +928,7 @@ export const TABS = [
   { id: "faq", label: "الأسئلة", Comp: FaqTab },
   { id: "inquiry", label: "فورم التواصل", Comp: InquiryTab },
   { id: "site", label: "بيانات الموقع", Comp: SiteTab },
+  { id: "legal", label: "البيانات القانونية", Comp: LegalTab },
   { id: "analytics", label: "التحليلات", Comp: AnalyticsTab, noSave: true },
   { id: "messages", label: "الرسائل", Comp: MessagesTab, noSave: true },
 ];

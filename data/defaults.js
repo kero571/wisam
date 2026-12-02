@@ -1,6 +1,6 @@
 import {
   SITE, HERO, ABOUT, STATS, PERKS, PORTFOLIO, EXPERIENCE,
-  PACKAGES, TESTIMONIALS, FAQ, INQUIRY, FOOT,
+  PACKAGES, TESTIMONIALS, FAQ, INQUIRY, FOOT, LEGAL,
 } from "./site";
 
 const tab = (id) => PORTFOLIO.tabs.find((t) => t.id === id) || {};
@@ -22,6 +22,7 @@ export const DEFAULT_CONTENT = {
     chatMessage: "Hello Wisam!",
     footerTag: FOOT.tag,
   },
+  legal: { ...LEGAL },
   hero: HERO,
   about: ABOUT,
   stats: STATS.map(([value, label]) => ({ value, label })),
